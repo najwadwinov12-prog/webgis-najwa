@@ -1,0 +1,319 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+:root {
+  /* --- PALET WARNA COKLAT & CREAM --- */
+  --primary: #6F4E37;       /* Coklat Tua (Header, Tombol aktif, Batas) */
+  --primary-dark: #4A3325;  /* Coklat Sangat Tua */
+  --secondary: #A67B5B;     /* Coklat Susu / Latte */
+  --accent: #D4A373;        /* Coklat Karamel (Ikon Cluster) */
+  
+  /* --- WARNA FASILITAS (Tetap Kontras) --- */
+  --pendidikan: #2980b9;    /* Biru */
+  --kesehatan: #e74c3c;     /* Merah */
+  
+  /* --- WARNA LATAR BELAKANG & TEKS --- */
+  --bg: #FDFBF7;            /* Cream Sangat Muda (Latar aplikasi) */
+  --panel-bg: #FFFFFF;      /* Putih (Latar kotak menu sidebar) */
+  --text: #3E2723;          /* Coklat Gelap (Teks utama) */
+  --text-light: #8D6E63;    /* Coklat Muda (Teks abu-abu/sub-judul) */
+  --border: #EFEBE9;        /* Cream Gelap (Garis pembatas kotak) */
+  --shadow: 0 4px 12px rgba(111, 78, 55, 0.1); /* Bayangan kecoklatan */
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+}
+
+/* =========================================
+   HEADER
+   ========================================= */
+#app-header {
+  height: 64px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+  box-shadow: var(--shadow);
+  position: relative;
+  z-index: 1100;
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  padding: 0 16px;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.logo-icon { font-size: 28px; }
+.logo h1 { font-size: 16px; font-weight: 700; line-height: 1.2; }
+.logo p { font-size: 12px; opacity: 0.85; }
+#btn-toggle-sidebar {
+  display: none;
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: white;
+  font-size: 22px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* =========================================
+   BODY & LAYOUT
+   ========================================= */
+#app-body {
+  display: flex;
+  height: calc(100% - 64px);
+}
+
+/* =========================================
+   SIDEBAR (KIRI)
+   ========================================= */
+#sidebar {
+  width: 340px;
+  background: var(--panel-bg);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: margin-left 0.3s ease;
+  z-index: 1000;
+}
+#sidebar::-webkit-scrollbar { width: 6px; }
+#sidebar::-webkit-scrollbar-thumb { background: #D7CCC8; border-radius: 3px; }
+
+.panel {
+  background: #FAF6F0; /* Latar kotak menu Cream */
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+}
+.panel h2 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-light);
+  margin-bottom: 10px;
+}
+
+/* SEARCH */
+.search-box { position: relative; }
+#search-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  outline: none;
+  transition: border 0.2s;
+  background: white;
+}
+#search-input:focus { border-color: var(--primary); }
+#search-results {
+  list-style: none;
+  max-height: 180px;
+  overflow-y: auto;
+  margin-top: 6px;
+}
+#search-results li {
+  padding: 8px 10px;
+  font-size: 13px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#search-results li:hover { background: #F5EBE1; }
+#search-results .badge {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: white;
+}
+.badge.pendidikan { background: var(--pendidikan); }
+.badge.kesehatan { background: var(--kesehatan); }
+
+/* LAYER ITEMS */
+.layer-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  padding: 6px 4px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.layer-item:hover { background: #F5EBE1; }
+.layer-item input { accent-color: var(--primary); }
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.dot.batas { background: var(--primary); border-radius: 2px; }
+.dot.pendidikan { background: var(--pendidikan); }
+.dot.kesehatan { background: var(--kesehatan); }
+.dot.cluster { background: var(--accent); }
+
+/* CHIP FILTER */
+.chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  font-size: 11px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: white;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.chip.active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+.chip.pendidikan.active { background: var(--pendidikan); border-color: var(--pendidikan); }
+.chip.kesehatan.active { background: var(--kesehatan); border-color: var(--kesehatan); }
+
+/* STATS */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.stat-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 6px;
+  text-align: center;
+}
+.stat-number {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--primary);
+}
+.stat-label {
+  font-size: 10px;
+  color: var(--text-light);
+}
+
+/* CHART */
+.chart-container { height: 160px; position: relative; }
+
+/* =========================================
+   PETA & LEGENDA
+   ========================================= */
+#map-wrapper { flex: 1; position: relative; }
+#map { width: 100%; height: 100%; }
+
+#legend {
+  position: absolute;
+  bottom: 24px;
+  right: 16px;
+  background: var(--panel-bg);
+  border-radius: 10px;
+  padding: 10px 14px;
+  box-shadow: var(--shadow);
+  z-index: 800;
+  font-size: 12px;
+  border: 1px solid var(--border);
+}
+#legend h3 {
+  font-size: 12px;
+  margin-bottom: 6px;
+  color: var(--text-light);
+  text-transform: uppercase;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.legend-marker {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.legend-marker.pendidikan { background: var(--pendidikan); }
+.legend-marker.kesehatan { background: var(--kesehatan); }
+.legend-polygon {
+  width: 16px;
+  height: 10px;
+  background: rgba(111, 78, 55, 0.2); /* Warna Coklat transparan */
+  border: 2px solid var(--primary);
+  display: inline-block;
+}
+
+#coordinate-info {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--text-light);
+  z-index: 800;
+  border: 1px solid var(--border);
+}
+
+/* =========================================
+   POPUP (Saat Marker Diklik)
+   ========================================= */
+.leaflet-popup-content-wrapper { 
+  border-radius: 10px; 
+  background: var(--panel-bg);
+}
+.popup-title {
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 4px;
+  color: var(--primary-dark);
+}
+.popup-type {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  color: white;
+  display: inline-block;
+  margin-bottom: 6px;
+}
+.popup-type.pendidikan { background: var(--pendidikan); }
+.popup-type.kesehatan { background: var(--kesehatan); }
+.popup-row { font-size: 12px; margin: 3px 0; color: #444; }
+.popup-row b { color: var(--primary-dark); }
+
+/* =========================================
+   RESPONSIF (MOBILE)
+   ========================================= */
+@media (max-width: 900px) {
+  #btn-toggle-sidebar { display: block; }
+  #sidebar {
+    position: absolute;
+    top: 64px;
+    left: 0;
+    height: calc(100% - 64px);
+    margin-left: -360px;
+    box-shadow: 2px 0 12px rgba(111, 78, 55, 0.15);
+  }
+  #sidebar.open { margin-left: 0; }
+  .logo h1 { font-size: 13px; }
+}

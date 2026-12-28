@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebGIS Persebaran Fasilitas Pendidikan dan Kesehatan di Kecamatan Blora</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- MarkerCluster CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <!-- Leaflet Search CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-search@4.0.0/dist/leaflet-search.min.css" />
+
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .menu-3d { display:flex; flex-wrap:wrap; gap:8px; margin-left:auto; margin-right:12px; }
+    .menu-3d a { color:inherit; text-decoration:none; font-size:14px; font-weight:600; padding:6px 12px; border:1px solid currentColor; border-radius:6px; }
+    .menu-3d a:hover { background:rgba(128,128,128,0.25); }
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header id="app-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🗺️</span>
+        <div>
+          <h1>WebGIS Persebaran Fasilitas Pendidikan &amp; Kesehatan</h1>
+          <p>Kecamatan Blora, Kabupaten Blora, Jawa Tengah</p>
+        </div>
+      </div>
+      <!-- MENU 3D -->
+      <nav class="menu-3d">
+        <a href="merapi/3D.html" target="_blank">3D QGIS Merapi</a>
+        <!-- Ganti LINK_ARCGIS dengan link Instant Apps -->
+        <a href="https://labsigsipstpn.maps.arcgis.com/apps/instant/3dviewer/index.html?appid=ace8288b7eb74bb99bb4b35ba7002cde" target="_blank">3D ArcGIS STPN</a>
+      </nav>
+      <button id="btn-toggle-sidebar" title="Tampilkan/Sembunyikan Panel">☰</button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <div id="app-body">
+    <!-- SIDEBAR -->
+    <aside id="sidebar">
+      <!-- PENCARIAN -->
+      <section class="panel">
+        <h2>🔍 Cari Fasilitas</h2>
+        <div class="search-box">
+          <input type="text" id="search-input" placeholder="Cari nama fasilitas..." />
+          <ul id="search-results"></ul>
+        </div>
+      </section>
+
+      <!-- LAYER CONTROL -->
+      <section class="panel">
+        <h2>🗂️ Layer Peta</h2>
+        <label class="layer-item">
+          <input type="checkbox" id="layer-batas" checked />
+          <span class="dot batas"></span> Batas Kecamatan Blora
+        </label>
+        <label class="layer-item">
+          <input type="checkbox" id="layer-pendidikan" checked />
+          <span class="dot pendidikan"></span> Fasilitas Pendidikan
+        </label>
+        <label class="layer-item">
+          <input type="checkbox" id="layer-kesehatan" checked />
+          <span class="dot kesehatan"></span> Fasilitas Kesehatan
+        </label>
+        <label class="layer-item">
+          <input type="checkbox" id="layer-cluster" checked />
+          <span class="dot cluster"></span> Kelompok Marker (Cluster)
+        </label>
+      </section>
+
+      <!-- FILTER JENIS -->
+      <section class="panel">
+        <h2>🎓 Jenis Pendidikan</h2>
+        <div id="filter-pendidikan" class="chip-group"></div>
+      </section>
+
+      <section class="panel">
+        <h2>🏥 Jenis Fasilitas Kesehatan</h2>
+        <div id="filter-kesehatan" class="chip-group"></div>
+      </section>
+
+      <!-- STATISTIK -->
+      <section class="panel">
+        <h2>📊 Statistik</h2>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <span class="stat-number" id="stat-total">0</span>
+            <span class="stat-label">Total Fasilitas</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-number" id="stat-pendidikan">0</span>
+            <span class="stat-label">Pendidikan</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-number" id="stat-kesehatan">0</span>
+            <span class="stat-label">Kesehatan</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHART -->
+      <section class="panel">
+        <h2>📈 Grafik Persebaran</h2>
+        <div class="chart-container">
+          <canvas id="chart-jenis"></canvas>
+        </div>
+      </section>
+    </aside>
+
+    <!-- MAP -->
+    <main id="map-wrapper">
+      <div id="map"></div>
+      <div id="legend">
+        <h3>Legenda</h3>
+        <div class="legend-item"><span class="legend-marker pendidikan"></span> Pendidikan</div>
+        <div class="legend-item"><span class="legend-marker kesehatan"></span> Kesehatan</div>
+        <div class="legend-item"><span class="legend-polygon"></span> Batas Kecamatan</div>
+      </div>
+      <div id="coordinate-info">Lat: -, Lng: -</div>
+    </main>
+  </div>
+
+  <!-- LIBRARY CDN -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="https://unpkg.com/leaflet-search@4.0.0/dist/leaflet-search.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- DATA -->
+  <script src="data/batas_kecamatan.js"></script>
+  <script src="data/pendidikan.js"></script>
+  <script src="data/kesehatan.js"></script>
+
+  <!-- APP -->
+  <script src="script.js"></script>
+</body>
+</html>

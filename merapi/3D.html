@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Visualisasi 3D Gunung Merapi</title>
+<meta name="description" content="Visualisasi WebGIS 3D Gunung Merapi yang menampilkan citra satelit dan kondisi topografi wilayah.">
+<meta name="keywords" content="WebGIS, QGIS, Qgis2threejs, Gunung Merapi, peta 3D, DEM, citra satelit, topografi">
+<meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+<base target="_blank">
+<link rel="icon" type="image/png" href="./logo_stpn.png">
+<link rel="stylesheet" type="text/css" href="./Qgis2threejs.css">
+<style type="text/css">
+#popup, #header, #layerpanel {
+  left: 36px;
+}
+/* Judul dan identitas. pointer-events: none agar peta tetap bisa digeser */
+#judul-web, #identitas-web {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  font-family: "Segoe UI", Arial, sans-serif; color: #fff; text-align: center;
+  background: rgba(12, 45, 72, 0.85); border-bottom: 3px solid #e8a623;
+  border-radius: 10px; pointer-events: none; box-sizing: border-box;
+  width: max-content; max-width: calc(100% - 110px);
+}
+#judul-web { top: 10px; display: flex; align-items: center; gap: 12px; padding: 8px 18px; }
+#judul-web img { width: 44px; height: 44px; }
+#judul-web h1 { margin: 0; font-size: 18px; color: #fff; }
+#judul-web p { margin: 2px 0 0; font-size: 12px; }
+#identitas-web { bottom: 8px; padding: 5px 16px; font-size: 12px; line-height: 1.5; }
+@media (max-width: 600px) {
+  #judul-web img { width: 30px; height: 30px; }
+  #judul-web h1 { font-size: 13px; }
+  #judul-web p { font-size: 10px; }
+  #identitas-web { font-size: 10px; }
+}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./three/three.module.js",
+    "three/addons/": "./three/",
+    "lib/": "./"
+  }
+}
+</script>
+<script defer src="./tweenjs/tween.js"></script>
+
+</head>
+<body>
+<div id="view"></div>
+
+<!-- Header buatan sendiri -->
+<div id="judul-web">
+  <img src="./logo_stpn.png" alt="Logo STPN">
+  <div>
+    <h1>VISUALISASI 3D GUNUNG MERAPI</h1>
+    <p>Visualisasi Citra Satelit dan Model Elevasi Digital</p>
+  </div>
+</div>
+
+<!-- Footer buatan sendiri -->
+<div id="identitas-web">
+  Najwa Dwi Novianty &bull; NIT 24335338 &bull; Sekolah Tinggi Pertanahan Nasional<br>
+  Dibuat dengan QGIS dan Qgis2threejs
+</div>
+
+<!-- popup -->
+<div id="popup">
+  <div id="closebtn">&times;</div>
+  <div id="popupbar"></div>
+  <div id="popupbody">
+    <div id="popupcontent"></div>
+
+    <!-- query result -->
+    <div id="queryresult">
+      <table id="qr_coords_table">
+        <caption>Clicked coordinates <div id="zoomtopoint" class="action-zoom zoombtn"></div></caption>
+        <tr><td id="qr_coords"></td></tr>
+      </table>
+
+      <table id="qr_layername_table">
+        <caption>Layer <div id="zoomtolayer" class="action-zoom zoombtn"></div></caption>
+        <tr><td id="qr_layername"></td></tr>
+      </table>
+
+      <table id="qr_attrs_table">
+        <caption>Attributes</caption>
+      </table>
+
+      <!-- camera actions and measure tool -->
+      <div id="orbitbtn" class="action-btn action-orbit">Orbit</div>
+      <div id="measurebtn" class="action-btn">Measure distance</div>
+    </div>
+
+    <div id="help">
+      <h1>Current View URL</h1>
+      <div><input id="urlbox" type="text"></div>
+
+      <div id="usage">
+<h1>Usage - MapControls</h1>
+<table>
+  <tr><td colspan="2" class="star">Mouse</td></tr>
+  <tr><td>Left button + Move</td><td>Pan</td></tr>
+  <tr><td>Mouse Wheel</td><td>Zoom</td></tr>
+  <tr><td>Right button + Move</td><td>Orbit</td></tr>
+  <tr><td>Ctrl + Left button + Move</td><td>Orbit</td></tr>
+  <tr><td>Ctrl + Right button + Move</td><td>Look Around</td></tr>
+
+  <tr><td colspan="2" class="star">Keys</td></tr>
+  <tr><td>Arrow keys</td><td>Move Horizontally</td></tr>
+  <tr><td>Shift + Arrow keys</td><td>Orbit</td></tr>
+  <tr><td>Ctrl + Arrow keys</td><td>Look Around</td></tr>
+  <tr><td>Shift + Ctrl + Up / Down</td><td>Zoom In / Out</td></tr>
+  <tr><td>L</td><td>Toggle Label Visibility</td></tr>
+  <tr><td>R</td><td>Start / Stop Orbit Animation</td></tr>
+  <tr><td>W</td><td>Wireframe Mode</td></tr>
+  <tr><td>Shift + R</td><td>Reset Camera Position</td></tr>
+</table>
+
+      </div>
+
+      <h1>About</h1>
+      <div id="about"><img src="./Qgis2threejs.png">
+        This page was made with <a href="https://www.qgis.org/">QGIS</a> and
+        <a href="https://github.com/minorua/Qgis2threejs">Qgis2threejs</a> plugin (version 3.3).
+
+        <div class="attribution">Powered by <a href="https://threejs.org/">three.js</a>, <a href="https://github.com/tweenjs/tween.js/">tween.js</a>.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- progress bar -->
+<div id="progress"><div id="progressbar"></div></div>
+
+<!-- menu -->
+<div id="toolbtns">
+  <div id="layerbtn"></div>
+  <div id="animbtn" class="hidden"></div>
+  <div id="infobtn"></div>
+</div>
+
+<!-- header and footer -->
+<div id="header"></div>
+<div id="footer"></div>
+
+<!-- layer panel -->
+<div id="layerpanel">
+  <div id="layerlist"></div>
+</div>
+
+<!-- animation -->
+<div id="narrativebox" class="ef1">
+  <div id="narbody">
+
+  </div>
+  <div id="nextbtn"></div>
+</div>
+
+<script type="module">
+import { app, conf, modules } from "./Qgis2threejs.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+modules["OrbitControls"] = OrbitControls;
+import { MapControls } from "three/addons/controls/MapControls.js";
+modules["MapControls"] = MapControls;
+import { ViewHelper } from "three/addons/helpers/ViewHelper.js";
+modules["ViewHelper"] = ViewHelper;
+
+
+conf.orthoCamera = true;
+conf.viewpoint.preset = {lookAt:{x:432559.6924868289,y:9177936.750203403,z:-3.637978807091716e-12},pos:{x:337269.61983666103,y:9019671.501885114,z:39146.46432966745}};
+conf.animation.enabled = true;
+conf.animation.startOnLoad = true;
+conf.northArrow.enabled = true;
+conf.northArrow.color = 0xd30909;
+
+const container = document.getElementById("view")
+app.init(container);
+
+app.addEventListener("sceneLoaded", () => {});
+
+app.loadSceneFile("./data/3D/scene.json").then((scene) => {
+  app.start();
+});
+</script>
+</body>
+</html>
